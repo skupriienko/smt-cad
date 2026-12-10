@@ -1,0 +1,46 @@
+# `smt-cad`
+
+**Deterministic SMT parametric geometry, monolithic compliant flexure synthesis, G-code envelope verification, and Kalman digital-twin residual calibration.**
+
+`smt-cad` (`PROTO-V49-02`) provides zero-dependency Python modules backed by a pure Safe Rust (`#![forbid(unsafe_code)]`, zero external crates) JSON-over-stdio worker with a transparent pure-Python fallback.
+
+## Features
+
+- **Simplex-Fit (`smt_cad.simplex`):** Exact rational (`fractions.Fraction`) two-phase Simplex solver with Bland's rule, returning certified SAT witnesses or minimal conflicting constraint sets (MUS) for parametric CSG clearances.
+- **Flexure-N1 (`smt_cad.flexure`):** Monolithic `N=1` compliant flexure beam evaluator and thickness synthesizer computing bending stiffness, axial-to-bending stiffness ratio, peak stress, and the `SF >= 1.5` safety gate.
+- **GCode-Fence (`smt_cad.gcode_fence`):** Modal state-machine verifier for ISO-6983 / Marlin G-code checking `G90`/`G91`, `M82`/`M83`, `G0`–`G3` motion, `X`/`Y`/`Z` work-envelope bounds, feedrate ceilings, thermal limits, and extrusion monotonicity with 1-based line diagnostics.
+- **Kalman-Twin (`smt_cad.kalman_twin`):** Recursive Bayesian/Kalman stiffness and thermal residual calibrator updating analytical multipliers and 95% confidence intervals from sparse sensor samples.
+- **CLI & MCP Server:** `smt-cad` CLI (`--json`, `lineage`, `doctor`, and 4 subcommands) and `smt-cad-mcp` Stdio JSON-RPC 2.0 server (`--self-test`).
+
+## BWI Lineage
+
+| BWI ID | Name | Tier | Module | Prototype |
+| :--- | :--- | :--- | :--- | :--- |
+| **BWI-316** | Simplex-Fit | GREEN Top-5 ROI #2 | `smt_cad.simplex` | `PROTO-V49-02` |
+| **BWI-317** | Flexure-N1 | BLUE | `smt_cad.flexure` | `PROTO-V49-02` |
+| **BWI-318** | GCode-Fence | BLUE | `smt_cad.gcode_fence` | `PROTO-V49-02` |
+| **BWI-319** | Kalman-Twin | BLUE | `smt_cad.kalman_twin` | `PROTO-V49-02` |
+
+## Installation
+
+```bash
+cargo build --release --manifest-path rust/Cargo.toml
+pip install -e ".[dev]"
+```
+
+## Quickstart
+
+```bash
+smt-cad --json doctor
+smt-cad --json lineage
+smt-cad --json simplex --min-clearance 1.5 --max-envelope 45.0
+smt-cad --json flexure --length-mm 20 --deflection-mm 0.5
+smt-cad --json kalman-twin --samples 1.12,1.10,1.11
+smt-cad-mcp --self-test
+```
+
+See [examples/quickstart.py](examples/quickstart.py) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
