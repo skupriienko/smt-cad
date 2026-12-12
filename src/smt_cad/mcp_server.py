@@ -79,9 +79,9 @@ def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
 
     if name == "smt_gcode_fence":
         cfg = EnvelopeConfig(
-            x_bounds=tuple(arguments.get("x_bounds", (0.0, 220.0))),  # type: ignore[arg-type]
-            y_bounds=tuple(arguments.get("y_bounds", (0.0, 220.0))),  # type: ignore[arg-type]
-            z_bounds=tuple(arguments.get("z_bounds", (0.0, 250.0))),  # type: ignore[arg-type]
+            x_bounds=tuple(arguments.get("x_bounds", (0.0, 220.0))),
+            y_bounds=tuple(arguments.get("y_bounds", (0.0, 220.0))),
+            z_bounds=tuple(arguments.get("z_bounds", (0.0, 250.0))),
             max_feedrate_mm_min=float(arguments.get("max_feedrate_mm_min", 9000.0)),
         )
         return verify_gcode(str(arguments.get("gcode", "")), cfg).to_dict()

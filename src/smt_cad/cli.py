@@ -87,7 +87,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.command == "doctor":
         ping = worker_ping()
-        _emit({"version": __version__, **ping}, as_json)
+        _emit({**ping, "version": __version__}, as_json)
         return 0
 
     if args.command == "simplex":
@@ -114,7 +114,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0 if res.sat else 1
 
     if args.command == "flexure":
-        rep = analyze_flexure(
+        flex_rep = analyze_flexure(
             e_mpa=args.e_mpa,
             sigma_y_mpa=args.sigma_y_mpa,
             length_mm=args.length_mm,
@@ -124,8 +124,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             min_sf=args.min_sf,
             guided=args.guided,
         )
-        _emit(rep.to_dict(), as_json)
-        return 0 if rep.passed_sf_gate else 1
+        _emit(flex_rep.to_dict(), as_json)
+        return 0 if flex_rep.passed_sf_gate else 1
 
     if args.command == "gcode-fence":
         text = args.path.read_text(encoding="utf-8")
@@ -135,20 +135,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             z_bounds=(0.0, args.max_z),
             max_feedrate_mm_min=args.max_feedrate,
         )
-        rep = verify_gcode(text, cfg)
-        _emit(rep.to_dict(), as_json)
-        return 0 if rep.passed else 1
+        gcode_rep = verify_gcode(text, cfg)
+        _emit(gcode_rep.to_dict(), as_json)
+        return 0 if gcode_rep.passed else 1
 
     if args.command == "kalman-twin":
         obs = [float(tok.strip()) for tok in str(args.samples).split(",") if tok.strip()]
-        rep = calibrate_channel(
+        kalman_rep = calibrate_channel(
             obs,
             prior_mean=args.prior_mean,
             prior_variance=args.prior_variance,
             process_noise=args.process_noise,
             measurement_noise=args.measurement_noise,
         )
-        _emit(rep.to_dict(), as_json)
+        _emit(kalman_rep.to_dict(), as_json)
         return 0
 
     return 2

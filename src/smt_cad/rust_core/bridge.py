@@ -75,13 +75,13 @@ def worker_ping() -> dict[str, Any]:
             "backend": str(resp.get("backend", "rust")),
             "worker_available": True,
             "worker_path": str(find_worker_binary() or ""),
-            "version": str(resp.get("version", "0.1.0")),
+            "version": str(resp.get("version", "0.1.1")),
         }
     return {
         "backend": "python-fallback",
         "worker_available": False,
         "worker_path": "",
-        "version": "0.1.0",
+        "version": "0.1.1",
     }
 
 
