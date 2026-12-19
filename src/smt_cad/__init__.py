@@ -18,7 +18,7 @@ from .simplex import (
     verify_witness,
 )
 
-__version__ = "0.1.1"
+__version__ = "0.1.2"
 
 BWI_LINEAGE: dict[str, dict[str, str]] = {
     "prototype": {

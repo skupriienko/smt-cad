@@ -1,6 +1,6 @@
 [package]
 name = "smt_cad_core"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 license = "Apache-2.0"
 description = "Pure Safe Rust geometry, flexure, G-code envelope, and Kalman residual worker for smt-cad."

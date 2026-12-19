@@ -44,3 +44,8 @@ See [examples/quickstart.py](examples/quickstart.py) and [docs/ARCHITECTURE.md](
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+
+## When NOT to Use
+
+- Do **not** use `smt-cad` for freeform organic B-spline/NURBS sculpting or photorealistic rendering.
+- Do **not** use `smt-cad` as a full 3D finite-element solver (FEA) for nonlinear plasticity or thermal-fluid CFD.

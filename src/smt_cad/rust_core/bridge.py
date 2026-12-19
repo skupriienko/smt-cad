@@ -36,7 +36,9 @@ def find_worker_binary() -> Path | None:
     return None
 
 
-def _call_worker(payload: dict[str, Any], timeout: float = _DEFAULT_TIMEOUT_SEC) -> dict[str, Any] | None:
+def _call_worker(
+    payload: dict[str, Any], timeout: float = _DEFAULT_TIMEOUT_SEC
+) -> dict[str, Any] | None:
     """Invoke `smt-cad-worker` via `subprocess.run(..., shell=False)`."""
     binary = find_worker_binary()
     if binary is None:
@@ -75,13 +77,13 @@ def worker_ping() -> dict[str, Any]:
             "backend": str(resp.get("backend", "rust")),
             "worker_available": True,
             "worker_path": str(find_worker_binary() or ""),
-            "version": str(resp.get("version", "0.1.1")),
+            "version": str(resp.get("version", "0.1.2")),
         }
     return {
         "backend": "python-fallback",
         "worker_available": False,
         "worker_path": "",
-        "version": "0.1.1",
+        "version": "0.1.2",
     }
 
 

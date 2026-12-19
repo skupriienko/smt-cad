@@ -16,7 +16,7 @@ def test_cli_lineage_and_doctor(capsys: object) -> None:
 
     assert cli_main(["--json", "doctor"]) == 0
     out_doc = json.loads(capsys.readouterr().out)  # type: ignore[attr-defined]
-    assert out_doc["version"] == "0.1.1"
+    assert out_doc["version"] == "0.1.2"
 
 
 def test_cli_subcommands(tmp_path: Path, capsys: object) -> None:

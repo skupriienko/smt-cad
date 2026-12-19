@@ -67,8 +67,12 @@ def test_flexure_rust_and_python_parity() -> None:
     py_rep = analyze_flexure(2100.0, 45.0, 20.0, 6.0, 1.0, 0.5, use_rust=False)
     assert rust_rep.passed_sf_gate is True
     assert py_rep.passed_sf_gate is True
-    assert math.isclose(rust_rep.bending_stiffness_n_per_mm, py_rep.bending_stiffness_n_per_mm, rel_tol=1e-9)
-    assert math.isclose(rust_rep.axial_to_bending_ratio, py_rep.axial_to_bending_ratio, rel_tol=1e-9)
+    assert math.isclose(
+        rust_rep.bending_stiffness_n_per_mm, py_rep.bending_stiffness_n_per_mm, rel_tol=1e-9
+    )
+    assert math.isclose(
+        rust_rep.axial_to_bending_ratio, py_rep.axial_to_bending_ratio, rel_tol=1e-9
+    )
     assert math.isclose(rust_rep.safety_factor, py_rep.safety_factor, rel_tol=1e-9)
 
 
@@ -100,12 +104,7 @@ def test_gcode_fence_valid_program() -> None:
 
 
 def test_gcode_fence_diagnostics_with_line_numbers() -> None:
-    gcode = (
-        "G90\n"
-        "M104 S320\n"
-        "G1 X250 Y10 F12000 E2.0\n"
-        "G1 X10 E1.0\n"
-    )
+    gcode = "G90\nM104 S320\nG1 X250 Y10 F12000 E2.0\nG1 X10 E1.0\n"
     cfg = EnvelopeConfig(max_hotend_c=285.0, max_feedrate_mm_min=9000.0, max_retract_mm=0.0)
     rep = verify_gcode(gcode, cfg)
     assert rep.passed is False

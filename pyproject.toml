@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "smt-cad"
-version = "0.1.1"
+version = "0.1.2"
 description = "Deterministic SMT parametric geometry, compliant flexure synthesis, G-code envelope verification, and Kalman digital-twin residual calibration."
 readme = "README.md"
 authors = [
@@ -82,6 +82,18 @@ pythonpath = ["src"]
 python_files = ["test_*.py"]
 addopts = "-W error"
 markers = ["fuzz_long: long-running atheris fuzzing"]
+
+[tool.mutmut]
+paths_to_mutate = [
+    "src/smt_cad/simplex.py",
+    "src/smt_cad/flexure.py",
+    "src/smt_cad/gcode_fence.py",
+    "src/smt_cad/kalman_twin.py",
+]
+tests_dir = ["tests/"]
+also_copy = ["pyproject.toml", "README.md", "LICENSE", "NOTICE", "examples/", "src/smt_cad/"]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider"]
+pytest_add_cli_args_test_selection = ["-m", "not fuzz_long"]
 
 [tool.ruff]
 line-length = 100

@@ -38,7 +38,9 @@ def _build_parser() -> argparse.ArgumentParser:
     sub.add_parser("lineage", help="Show BWI-316..319 -> PROTO-V49-02 lineage mapping.")
     sub.add_parser("doctor", help="Check Rust worker and Python runtime readiness.")
 
-    p_simplex = sub.add_parser("simplex", help="Solve parametric CSG clearances or JSON constraints.")
+    p_simplex = sub.add_parser(
+        "simplex", help="Solve parametric CSG clearances or JSON constraints."
+    )
     p_simplex.add_argument("--constraints-json", type=Path, help="Path to JSON constraint list.")
     p_simplex.add_argument("--min-clearance", type=float, default=1.0)
     p_simplex.add_argument("--max-envelope", type=float, default=50.0)

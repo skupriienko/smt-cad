@@ -176,11 +176,7 @@ def run_self_test() -> dict[str, Any]:
         }
     )
     tools = list_resp.get("result", {}).get("tools", [])
-    ok = (
-        "result" in init_resp
-        and len(tools) == len(MCP_TOOLS)
-        and "result" in call_resp
-    )
+    ok = "result" in init_resp and len(tools) == len(MCP_TOOLS) and "result" in call_resp
     return {"self_test_ok": ok, "tools_count": len(tools), "version": __version__}
 
 

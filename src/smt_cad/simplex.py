@@ -62,7 +62,9 @@ class SimplexResult:
         }
 
 
-def _check_feasibility(constraints: list[LinearConstraint]) -> tuple[bool, dict[str, Fraction], int]:
+def _check_feasibility(
+    constraints: list[LinearConstraint],
+) -> tuple[bool, dict[str, Fraction], int]:
     """Run exact rational Phase-I Simplex with Bland's rule."""
     if not constraints:
         return True, {}, 0

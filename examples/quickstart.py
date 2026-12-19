@@ -11,7 +11,9 @@ from smt_cad import (
 
 
 def main() -> None:
-    csg = solve_csg_clearances(min_clearance_mm=1.5, max_envelope_mm=45.0, part_a_width_mm=12.0, part_b_width_mm=15.0)
+    csg = solve_csg_clearances(
+        min_clearance_mm=1.5, max_envelope_mm=45.0, part_a_width_mm=12.0, part_b_width_mm=15.0
+    )
     print("Simplex-Fit SAT:", csg.sat, "Witness:", csg.witness)
 
     flex = analyze_flexure(
