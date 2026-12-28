@@ -1,94 +1,138 @@
-# Competitive Research — `smt-cad`
+# Competitive Research: smt-cad
 
-## Executive Summary
+**Document Type:** Parametric CAD, Constraint Solver & G-Code Verification Analysis  
+**Target System:** `smt-cad` — zero-dependency Python (`>=3.10`) + `#![forbid(unsafe_code)]` Rust suite providing exact rational Simplex clearance checking (`CAP-316`), monolithic compliant flexure synthesis (`CAP-317`), modal ISO-6983 G-code envelope verification (`CAP-318`), and Kalman digital-twin calibration (`CAP-319`).
 
-`smt-cad` (oss track) provides a deterministic, local-first CLI and programmatic verification layer focused on fast CI/CD feedback, repeatable exit codes, and transparent rule logic. Most alternatives split across ad-hoc shell scripts (fast but brittle), heavyweight SaaS platforms (feature-rich but opaque and recurring-cost), or general-purpose libraries that require teams to assemble their own validation gates.
+---
 
-## Key Research Findings
+## 1. Executive Summary
 
-1. **Shift-Left CI Gates Outperform Post-Hoc Audits:** Catching schema, policy, or structural drift inside pre-commit hooks and pull-request checks prevents rework and production regressions.
-2. **Zero-Friction Local Execution Drives Adoption:** Tools modeled after [Astral Ruff](https://github.com/astral-sh/ruff) and [Astral uv](https://github.com/astral-sh/uv) succeed because developers can run them locally in milliseconds without cloud credentials.
-3. **Structured Machine Outputs Are Mandatory for Agents:** Emitting deterministic JSON and [SARIF v2.1.0](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html) allows both humans and automated coding agents to act on findings reliably.
-4. **Stdio MCP Transport Standardizes Tooling:** Exposing read-only or bounded tools via [Model Context Protocol](https://github.com/modelcontextprotocol/python-sdk) removes brittle CLI-scraping glue code.
-5. **Explicit Non-Goals Build Engineering Trust:** Documenting where a deterministic tool stops—and when to pair it with runtime telemetry, legal counsel, or full SaaS platforms—prevents misapplication.
-6. **Reproducible Provenance Lowers Audit Cost:** Versioned rules, deterministic sorting, and explicit digests streamline compliance and release verification.
+Open-source parametric CAD ecosystems—**FreeCAD**, **OpenSCAD**, **CadQuery**, and **SolveSpace**—excel at interactive 3D modeling, scriptable CSG/B-rep geometry, and STEP/STL generation. Meanwhile, formal SMT theorem provers like **Microsoft Z3** offer exact symbolic solving but require heavy C++ runtimes and have no native G-code or compliant-flexure verification layers.
 
-## Primary Citations
+`smt-cad` fills the lightweight **pre-fabrication verification and CI/CD gate** wedge: running headless with zero external Python runtime dependencies and zero external Rust crates to certify clearances with exact rational Simplex (SAT/MUS), size monolithic flexures (`SF >= 1.5`), lint ISO-6983/Marlin G-code with 1-based line diagnostics, and calibrate stiffness residuals with a Kalman filter—directly over CLI or Stdio MCP (`smt-cad-mcp`).
 
-1. **[Astral uv](https://github.com/astral-sh/uv)** — Fast Rust+Python CLI and packaging baseline.
-2. **[Astral Ruff](https://github.com/astral-sh/ruff)** — Sub-millisecond Rust linter/formatter UX.
-3. **[Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk)** — Stdio JSON-RPC 2.0 MCP server contract.
-4. **[LangGraph](https://github.com/langchain-ai/langgraph)** — Stateful multi-agent orchestration baseline.
-5. **[PyO3 / maturin](https://github.com/PyO3/pyo3)** — Rust-Python native extension interoperability.
-6. **[OWASP Top 10 / AppSec](https://owasp.org/)** — Static security and prompt-injection hygiene reference.
+---
 
-## Competitor Profiles
+## 2. Key Research Findings
 
-### 1. Ad-Hoc Shell / Python Scripts
-- **Strengths:** Zero onboarding cost for tiny checks; fully customizable.
-- **Weaknesses:** Poor error reporting, inconsistent exit codes, no structured schema/SARIF output, and high maintenance drift across teams.
+1. **FreeCAD (~37k GitHub stars) dominates interactive open-source parametric CAD with a numerical Sketcher solver.** Its Sketcher workbench uses Levenberg-Marquardt / Newton-Raphson non-linear numerical solving with a Degree-of-Freedom (DoF) counter, which is powerful for GUI drafting but relies on floating-point approximations rather than exact rational SAT/MUS certificates.
+   - Source: https://github.com/FreeCAD/FreeCAD
+2. **OpenSCAD (~11k GitHub stars) is purely procedural CSG with no constraint solver.** Engineers calculate clearances and offsets explicitly in scripts; there is no built-in minimal unsatisfiable subset (MUS) reporting when design constraints conflict.
+   - Source: https://github.com/openscad/openscad
+3. **CadQuery (~6.4k GitHub stars) brings Pythonic B-rep modeling over OpenCASCADE.** While ideal for programmatic STEP exports, it carries the heavy OpenCASCADE (`OCP`) native stack and does not include modal G-code envelope checking or Kalman digital-twin calibration.
+   - Source: https://github.com/CadQuery/cadquery
+4. **SolveSpace (~4.3k GitHub stars) unifies 2D/3D sketching and linkages in a single numerical constraint solver.** It isolates over-constrained sketches cleanly, yet uses floating-point Newton iteration rather than exact rational two-phase Simplex with Bland's anti-cycling rule.
+   - Source: https://github.com/solvespace/solvespace
+5. **Z3 SMT Solver provides exact DPLL(T) arithmetic solving without CAD/CAM ergonomics.** Researchers occasionally embed Z3 to verify geometric invariants symbolically, but it introduces a large C++ dependency and omits flexure mechanics, G-code modal verification, and sensor calibration.
+   - Source: https://github.com/Z3Prover/z3
+6. **ISO 6983 (RS-274) modal G-code verification prevents silent toolhead collisions and thermal hazards.** Because `G90`/`G91` and `M82`/`M83` persist across lines, stateless regex checks miss cumulative envelope drift—requiring a true modal state machine with 1-based line diagnostics.
+   - Source: https://www.iso.org/standard/43401.html
 
-### 2. Commercial SaaS Compliance / Quality Platforms
-- **Strengths:** Managed dashboards, RBAC, historical trend charts, and enterprise SLA support.
-- **Weaknesses:** Recurring subscription cost, data-egress concerns, slower feedback loops than local CLI gates, and opaque proprietary rule logic.
+---
 
-### 3. General-Purpose Frameworks & SDKs
-- **Strengths:** Broad ecosystem adoption and extensible building blocks for custom workflows.
-- **Weaknesses:** Require substantial boilerplate to achieve deterministic validation, strict exit codes, and audit-ready reporting.
+## 3. Competitor Profiles
 
-### 4. Manual Spreadsheet & PR Checklist Reviews
-- **Strengths:** Flexible for one-off qualitative assessments.
-- **Weaknesses:** Error-prone, unrepeatable, slow under high PR volume, and disconnected from source control history.
+### 3.1 FreeCAD (`FreeCAD/FreeCAD`)
 
-### 5. `smt-cad`
-- **Strengths:** Local-first deterministic execution, explicit rule contracts, CI-ready exit codes, and clean integration with modern developer and MCP workflows.
-- **Weaknesses:** Intentionally narrow scope; not a replacement for hosted multi-tenant dashboards or domain-specific runtime platforms.
+- **Architecture:** Modular C++/Python GUI CAD platform with Sketcher numerical constraint solver and Path/CAM workbenches.
+- **Strengths:** Full-featured feature-tree modeling, B-rep solids, STEP/IGES exchange, and large ecosystem (~37k stars).
+- **Gaps vs `smt-cad`:** Heavy desktop footprint; numerical solver lacks exact rational SAT/MUS certificates, headless Stdio MCP integration, and built-in Kalman residual calibration.
+- **Source:** https://github.com/FreeCAD/FreeCAD
 
-## Competitive Comparison Matrix
+### 3.2 OpenSCAD (`openscad/openscad`)
 
-| Dimension | **`smt-cad`** | Ad-Hoc Scripts | Commercial SaaS | General Frameworks | Manual Checklists |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Local-First / Offline Execution | Yes | Yes | No | Partial | Yes |
-| Deterministic Exit Codes | Yes | Inconsistent | Via API | Custom | No |
-| Structured JSON / Machine Output | Yes | Ad-hoc | Yes | Custom | No |
-| Setup & Maintenance Overhead | Low | Medium | Medium | High | High |
-| Data Residency / Zero Egress | Yes | Yes | Vendor-hosted | Yes | Manual |
-| Reproducible Rule Logic | Yes | Fragile | Often opaque | Custom | Subjective |
-| CI / Pre-Commit Suitability | High | Medium | Medium | Medium | Low |
-| Hosted Dashboards / RBAC | No | No | Yes | No | No |
-| Agent / MCP Integration | Yes | No | Rarely | Partial | No |
+- **Architecture:** Script-driven procedural CSG modeler rendering polygon meshes.
+- **Strengths:** Diff-friendly text source and strong 3D-printing community (~11k stars).
+- **Gaps vs `smt-cad`:** No constraint solver, no compliant flexure safety gate, and no G-code envelope verification.
+- **Source:** https://github.com/openscad/openscad
 
-## When to Choose Competitors Instead
+### 3.3 CadQuery (`CadQuery/cadquery`)
 
-- **Choose Commercial SaaS** when your organization requires a hosted multi-tenant dashboard, centralized RBAC, SOC 2 vendor portals, or 24/7 managed support out of the box.
-- **Choose General-Purpose Frameworks** when you are building a highly customized runtime application that extends beyond deterministic validation and CI gating.
-- **Choose Ad-Hoc Scripts** only for one-off migrations or throwaway prototypes where long-term repeatability and auditability do not matter.
-- **Choose Manual Review** for subjective design trade-offs, legal interpretation, or policy exceptions that cannot be encoded as deterministic rules.
+- **Architecture:** Python library wrapping OpenCASCADE (`OCP`) with fluent workplane selectors.
+- **Strengths:** True B-rep geometry, fillets, lofts, and STEP exports from Python (~6.4k stars).
+- **Gaps vs `smt-cad`:** Heavy native dependency (`OCP`); lacks exact rational Simplex MUS, modal G-code linting, and Stdio MCP server.
+- **Source:** https://github.com/CadQuery/cadquery
 
-## Positioning Summary
+### 3.4 SolveSpace (`solvespace/solvespace`)
 
-`smt-cad` is best deployed as a fast, deterministic CI/CD and local developer guardrail—complementing rather than replacing runtime observability, human architectural review, and enterprise governance systems.
+- **Architecture:** Lightweight C++ parametric 2D/3D CAD and linkage simulator with custom numerical solver.
+- **Strengths:** Fast constraint solving for mechanical linkages and assemblies (~4.3k stars).
+- **Gaps vs `smt-cad`:** Desktop-oriented numerical solver; no G-code safety fence, flexure `SF >= 1.5` gate, or MCP interface.
+- **Source:** https://github.com/solvespace/solvespace
 
-## Verification & Maintenance Notes
+### 3.5 Z3 Theorem Prover (`Z3Prover/z3`)
 
-- Revisit competitive profiles and primary standard references at each major release.
-- Keep README competitive matrix links synchronized with this document.
+- **Architecture:** High-performance C++ DPLL(T) SMT solver over exact reals, integers, and bitvectors.
+- **Strengths:** General-purpose symbolic reasoning and automated proof generation.
+- **Gaps vs `smt-cad`:** Heavy C++ dependency and no domain kernels for compliant flexures, ISO-6983 G-code, or Kalman calibration.
+- **Source:** https://github.com/Z3Prover/z3
 
-## Adoption & Migration Checklist
+---
 
-1. **Baseline Run:** Execute the CLI in read-only CI mode on one representative repository or fixture bundle.
-2. **Exit-Code Wiring:** Fail pull requests only on deterministic high-severity findings after resolving baseline drift.
-3. **Machine Output:** Enable JSON or SARIF v2.1.0 output for GitHub Code Scanning or automated agent triage.
-4. **MCP Integration:** Register the stdio MCP server where interactive agent workflows need deterministic checks.
-5. **Scope Review:** Confirm team leads have reviewed `When NOT to Use` so runtime/legal checks remain paired appropriately.
-6. **Version Pinning:** Pin the package version in CI lockfiles and review `CHANGELOG.md` before upgrading rulesets.
+## 4. Multi-Dimensional Comparison Matrix
 
-## Risks & Trade-Offs
+| Dimension | `smt-cad` | `FreeCAD` | `OpenSCAD` | `CadQuery` | `SolveSpace` | `Z3 SMT` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Exact rational SAT / MUS** | Yes (`Fraction`) | No (num.) | No | No | No (num.) | Yes |
+| **Monolithic `N=1` flexure gate** | Yes (`SF >= 1.5`) | Manual | No | Manual | No | No |
+| **Modal ISO-6983 G-code fence** | Yes (1-based) | Visual/CAM | No | No | No | No |
+| **Kalman digital-twin calibration** | Yes (95% CI) | No | No | No | No | No |
+| **3D B-rep / mesh modeling** | No | Yes | Mesh | Yes | Yes | No |
+| **GUI interactive sketching** | No | Yes | No | No | Yes | No |
+| **Headless Stdio MCP server** | Built-in | No | No | No | No | No |
+| **Runtime dependency footprint** | `0` (stdlib) | Heavy GUI | C++/CGAL | OpenCASCADE | C++ GUI | C++ lib |
+| **Safe Rust zero-crate worker** | Yes | No | No | No | No | No |
 
-- Deterministic rule gates trade open-ended semantic flexibility for repeatability, speed, and zero-egress auditability.
-- Teams requiring hosted multi-tenant UIs should pair this tool with an internal portal or commercial SaaS dashboard.
+---
 
-## Summary Recommendation
+## 5. When Competitors Are Strictly Superior
 
-- Deploy locally in developer pre-commit hooks and in CI/CD pull-request gates for fast, repeatable verification.
-- Pair with domain-specific runtime monitors or formal legal review when operating in regulated production environments.
+- Choose **FreeCAD** for full-featured interactive 3D parametric feature-tree modeling and STEP/IGES assembly workflows.
+- Choose **OpenSCAD** for scriptable CSG mesh generation targeting hobbyist and rapid 3D-printing workflows.
+- Choose **CadQuery** for programmatic Python B-rep CAD generation with true fillets, lofts, and STEP outputs.
+- Choose **SolveSpace** for fast interactive 2D/3D mechanical linkage sketching and assembly animation.
+- Choose **Z3 SMT** for general-purpose nonlinear symbolic proofs or formal verification beyond linear rational Simplex constraints.
+
+---
+
+## 6. Hybrid Fabrication Pipeline
+
+1. Author 3D geometry in **CadQuery**, **OpenSCAD**, or **FreeCAD**.
+2. Run **`smt-cad`** headless in CI (or via `smt-cad-mcp`) to certify clearance constraints (`simplex`), compliant beam safety (`flexure`), and sliced ISO-6983 G-code envelopes (`gcode-fence`).
+3. Feed sparse physical test measurements into `kalman-twin` to update analytical stiffness/thermal multipliers with 95% confidence bounds.
+
+---
+
+## 7. Verification & Benchmark Posture
+
+`smt-cad` publishes no fabricated competitor benchmarks. Local checks confirm exact rational anti-cycling behavior in `simplex.py`, `SF >= 1.5` gating in `flexure.py`, modal `G90`/`G91` tracking in `gcode_fence.py`, and Safe Rust parity with pure-Python fallback.
+
+---
+
+## 8. Verified Primary Sources
+
+- https://github.com/FreeCAD/FreeCAD
+- https://github.com/openscad/openscad
+- https://github.com/CadQuery/cadquery
+- https://github.com/solvespace/solvespace
+- https://github.com/Z3Prover/z3
+- https://www.iso.org/standard/43401.html
+
+---
+
+## 9. Engineering Scope Boundaries
+
+| Workload | Recommended Tool | Reason |
+| :--- | :--- | :--- |
+| Exact linear clearance SAT / MUS in CI | `smt-cad` (`simplex.py`) | Zero-dep `Fraction` solver |
+| Monolithic `N=1` flexure beam sizing | `smt-cad` (`flexure.py`) | Built-in `SF >= 1.5` gate |
+| ISO-6983 / Marlin G-code safety lint | `smt-cad` (`gcode_fence.py`) | Modal 1-based line diagnostics |
+| Organic NURBS / B-rep sculpting | **FreeCAD** / **CadQuery** | Full 3D CAD kernel |
+| Nonlinear 3D FEA / CFD simulation | Dedicated FEA suite | Beyond 1D beam analytics |
+
+---
+
+## 10. Maintenance & Re-Evaluation Triggers
+
+- Re-evaluate this comparison if **FreeCAD**, **CadQuery**, or **SolveSpace** ship headless exact-rational MUS solvers or native Stdio MCP verification servers.
+- Re-check `gcode_fence.py` modal rules when adopting new Marlin or ISO-6983 dialect extensions.

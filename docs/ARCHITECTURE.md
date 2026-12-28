@@ -1,90 +1,111 @@
-# `smt-cad` Architecture
+# Architecture: smt-cad
 
-## Overview
+This document specifies the internal architecture, exact rational Simplex solver, monolithic flexure evaluator, modal G-code verifier, Kalman digital-twin calibrator, dual-plane Python/Rust parity contract, and AIAG-VDA FMEA for `smt-cad` (`v0.1.2`, `PROTO-V49-02`).
 
-`smt-cad` (`PROTO-V49-02`) exposes four deterministic engineering verification primitives backed by a `#![forbid(unsafe_code)]`, zero-crate Rust worker communicating via JSON-over-stdio, with a 1:1 pure-Python fallback.
+---
 
-## Modules
+## 1. Architectural Overview
 
-- `smt_cad.simplex` (`CAP-316`): Exact rational (`fractions.Fraction`) two-phase Simplex with Bland's rule; outputs SAT witness or MUS.
-- `smt_cad.flexure` (`CAP-317`): Monolithic `N=1` compliant flexure beam evaluator enforcing `SF >= 1.5`.
-- `smt_cad.gcode_fence` (`CAP-318`): Modal ISO-6983 / Marlin G-code verifier (`G90`/`G91`, `M82`/`M83`, `G0`–`G3`, bounds, feedrate, thermal limits).
-- `smt_cad.kalman_twin` (`CAP-319`): Recursive Bayesian/Kalman residual calibrator with 95% CI updates.
+`smt-cad` is a **zero-runtime-dependency Python (`>=3.10`) parametric geometry and manufacturing verification suite** (`dependencies = []` in `pyproject.toml`) paired with a Pure Safe Rust (`#![forbid(unsafe_code)]`, zero external crates) JSON-over-stdio worker. It replaces floating-point heuristics and manual slicer inspection with four deterministic, auditable engineering kernels (`CAP-316`–`CAP-319`).
 
-## Failure Modes (FMEA)
+---
 
-| Failure Mode | Mitigation |
-| :--- | :--- |
-| Floating-point Simplex cycling | Exact `fractions.Fraction` + Bland's rule |
-| Missing Rust binary | Transparent pure-Python fallback |
-| Out-of-envelope G-code move | 1-based line diagnostic before fabrication |
-
-## System Topology & Dual-Plane Pipeline
+## 2. End-to-End Verification Pipeline
 
 ```text
-+-----------------------+     +----------------------------+     +-----------------------+
-|  Input Payload / CLI  | --> |  Validation & Parsing      | --> |  Structured Receipt   |
-|  Files / stdin / MCP  |     |  Deterministic Gate Rules  |     |  JSON / SARIF / Exit  |
-+-----------------------+     +----------------------------+     +-----------------------+
-                                           |
-  -> Rust Worker (`rust/`, `#![forbid(unsafe_code)]`) / 1:1 Python Fallback
-                                           v
-                              +----------------------------+
-                              |  Evidence & Audit Output   |
-                              |  Zero Implicit Side-Effect |
-                              +----------------------------+
+  +----------------------------+     +----------------------------+
+  | Constraints / Flexure /    | --> | cli.py (smt-cad) /         |
+  | G-Code / Sensor Samples    |     | mcp_server.py (smt-cad-mcp)|
+  +----------------------------+     +----------------------------+
+                                                  |
+          +-------------------+-------------------+-------------------+
+          v                   v                   v                   v
+  +---------------+   +---------------+   +---------------+   +---------------+
+  | simplex.py    |   | flexure.py    |   | gcode_fence.py|   | kalman_twin.py|
+  | Exact Fraction|   | N=1 beam      |   | ISO-6983 /    |   | Bayesian /    |
+  | Two-Phase     |   | stiffness &   |   | Marlin modal  |   | Kalman 95% CI |
+  | Bland's rule  |   | SF >= 1.5     |   | state machine |   | calibration   |
+  +-------+-------+   +-------+-------+   +-------+-------+   +-------+-------+
+          |                   |                   |                   |
+          +-------------------+-------------------+-------------------+
+                                                  |
+                          +-----------------------+-----------------------+
+                          v                                               v
+          +-------------------------------+               +-------------------------------+
+          | Safe Rust Worker (rust/)      |               | rust_core/ (Pure-Python)      |
+          | #![forbid(unsafe_code)]       |               | Exact Fallback Parity         |
+          | JSON-over-stdio, 0 crates     |               | fractions.Fraction arithmetic |
+          +-------------------------------+               +-------------------------------+
 ```
 
-## Module Layout
+---
 
-- `docs/` — Repository module directory.
-- `examples/` — Repository module directory.
-- `rust/` — Repository module directory.
-- `scripts/` — Repository module directory.
-- `src/` — Repository module directory.
-- `tests/` — Repository module directory.
+## 3. Core Module Responsibilities (`src/smt_cad/`)
 
-## Execution Flow & Invariants
+| Module | Capability ID | Key Symbols / Responsibility |
+| :--- | :--- | :--- |
+| `src/smt_cad/simplex.py` | **CAP-316** (`Simplex-Fit`) | Exact rational (`fractions.Fraction`) two-phase Simplex solver with Bland's anti-cycling rule; returns certified SAT witnesses or minimal unsatisfiable subsets (MUS). |
+| `src/smt_cad/flexure.py` | **CAP-317** (`Flexure-N1`) | Monolithic `N=1` compliant flexure beam evaluator and thickness synthesizer computing bending stiffness, axial-to-bending ratio, peak stress, and `SF >= 1.5` safety gate. |
+| `src/smt_cad/gcode_fence.py` | **CAP-318** (`GCode-Fence`) | Modal state-machine verifier for ISO-6983 / Marlin G-code (`G90`/`G91`, `M82`/`M83`, `G0`–`G3`, `X`/`Y`/`Z` bounds, feedrate, thermal limits, extrusion monotonicity) with 1-based line diagnostics. |
+| `src/smt_cad/kalman_twin.py` | **CAP-319** (`Kalman-Twin`) | Recursive Bayesian/Kalman residual calibrator updating analytical stiffness and thermal multipliers plus 95% confidence intervals from sparse sensor samples. |
+| `src/smt_cad/cli.py` | — | `smt-cad` CLI entrypoint (`doctor`, `lineage`, `simplex`, `flexure`, `gcode-fence`, `kalman-twin`, `--json`). |
+| `src/smt_cad/mcp_server.py` | — | `smt-cad-mcp` Stdio JSON-RPC 2.0 MCP server (`--self-test`) for agent-driven mechanical verification. |
+| `src/smt_cad/rust_core/` | — | Bridge to the `#![forbid(unsafe_code)]` Rust worker with transparent pure-Python fallback. |
 
-1. **Deterministic Input Normalization:** Every input payload is normalized prior to evaluation so repeated runs produce identical digests and exit codes.
-2. **Local-First Execution Boundary:** Core checks run offline in CI/CD without mandatory external cloud API calls or hidden network egress.
-3. **Explicit Exit-Code Contract:** Exit `0` indicates conformance; non-zero exits signal actionable rule violations or malformed input.
-4. **Read-Only Audit Default:** Inspection and validation commands never mutate source artifacts in place unless an explicit write flag is passed.
-5. **Bounded Output Budget:** Machine-facing CLI/MCP payloads respect deterministic character ceilings suitable for agent hook consumption.
-6. **Zero Implicit Secrets:** Reports redact or omit sensitive credential material from diagnostic output.
-7. **Schema & Spec Alignment:** Behavioral rules mirror `docs/spec.md` (where present) and `README.md` CLI/API contracts.
-8. **Fallback Parity:** Optional accelerated backends maintain exact behavioral parity with the pure-Python path.
+---
 
-## AIAG-VDA FMEA Failure Mode Matrix
+## 4. Mathematical & Safety Invariants
 
-| Failure Mode | Potential Effect | Severity | Occurrence | Detection | Mitigation |
-| :--- | :--- | :---: | :---: | :---: | :--- |
-| Malformed input payload | Crash or ambiguous exit code | High | Medium | High | Strict schema/type validation before rule evaluation |
-| Rule drift between docs and code | False pass or false fail in CI | High | Low | Medium | Automated test suite + `docs/spec.md` alignment |
-| Silent truncation of diagnostic output | Hidden critical violation | High | Low | High | Deterministic bounded summaries with explicit counts |
-| Non-deterministic ordering of findings | Flaky diffs in PR checks | Medium | Low | High | Stable sorted output keys and deterministic hashing |
-| Missing optional accelerator binary | Broken local/CI invocation | Medium | Medium | High | Automatic pure-Python fallback path |
-| Misuse outside domain scope | Over-trusting static checks | Medium | Medium | Medium | Explicit `When NOT to Use` section in `README.md` |
-| Unbounded input size / DoS | Excessive CPU or RAM usage | High | Low | Medium | Streaming or bounded size guards on input files |
-| Stale rule catalog / standard edition | Regulatory or policy mismatch | High | Medium | Medium | Versioned catalog metadata & `CHANGELOG.md` tracking |
+1. **Exact Rational Feasibility (Zero Floating-Point Cycling):** `simplex.py` uses `fractions.Fraction` with Bland's rule so degenerate constraint systems terminate deterministically without floating-point rounding drift.
+2. **Flexure Safety Margin (`SF >= 1.5`):** `flexure.py` rejects candidate beam geometries whose peak bending stress violates the safety factor ceiling.
+3. **Modal G-Code Tracking:** `gcode_fence.py` tracks absolute vs relative positioning (`G90`/`G91`) and extrusion (`M82`/`M83`) line-by-line before checking envelope limits, emitting exact 1-based line numbers on violation.
+4. **Uncertainty Propagation:** `kalman_twin.py` reports both posterior mean multipliers and 95% confidence bounds rather than bare point estimates.
 
-## Performance & Operational Notes
+---
 
-- **Cold Start:** Designed for fast single-invocation CLI execution inside pre-commit hooks and CI runners.
-- **Memory Profile:** Bounded memory footprint proportional to the active input artifact size.
-- **Concurrency:** Stateless per-invocation checks can run safely in parallel across disjoint files or repositories.
-- **Observability:** Structured JSON / SARIF outputs integrate cleanly with GitHub Code Scanning and automated release gates.
+## 5. AIAG-VDA Failure Mode & Effects Analysis (FMEA)
 
-## Verification Gates
+| Failure Mode | Potential Effect | Root Cause | Severity | Mitigation | Verification |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Floating-point Simplex cycling | Infinite loop or false SAT | Degenerate pivot under IEEE-754 | High | Exact `Fraction` + Bland's rule | Property + unit tests |
+| Flexure plastic yielding | Broken compliant joint | Peak stress exceeds yield / SF | Critical | Mandatory `SF >= 1.5` gate in `flexure.py` | Boundary unit tests |
+| G-code envelope crash | Toolhead collision / fire | Out-of-bounds `X`/`Y`/`Z` or temp | Critical | Modal `G90`/`G91` + thermal check (`gcode_fence.py`) | G-code fixture tests |
+| Uncalibrated digital twin | Drift between CAD & print | Unmodeled material stiffness | Medium | Kalman posterior + 95% CI (`kalman_twin.py`) | Calibration tests |
+| Rust/Python parity drift | Divergent feasibility verdict | Single-plane edit | High | Shared golden fixtures across `rust_core/` | CI parity gate |
+| Missing Rust worker | Slightly higher latency | Release crate unbuilt | Low | Automatic pure-Python fallback | Doctor check |
 
-Run the repository's native test and static-check toolchain before releasing:
+---
 
-```bash
-# Example verification sequence (adapt to repo extras)
-pytest -q
-ruff check .
-```
+## 6. Exit Codes & Integration
 
-- Confirm `README.md`, `docs/ARCHITECTURE.md`, and `docs/COMPETITIVE_RESEARCH.md` agree on CLI flags and scope.
-- Confirm no secrets, private tokens, or unredacted customer payloads exist in fixtures or examples.
-- Track `smt-cad` (oss track) license compliance per `LICENSE` and any commercial companion terms.
+| Exit Code | Meaning | Action |
+| :--- | :--- | :--- |
+| `0` | Constraint system SAT, flexure `SF >= 1.5`, G-code within envelope | Safe to proceed to slicing/fabrication |
+| `1` | UNSAT (with MUS), safety factor fail, or G-code violation | Inspect exact 1-based line or MUS diagnostics |
+| `2` | Invalid CLI flag or malformed input | Run `smt-cad --help` |
+
+---
+
+## 7. Related Documentation
+
+- [README](../README.md) — overview, quickstart, capability lineage, and competitive matrix
+- [Quickstart Example](../examples/quickstart.py) — runnable end-to-end verification script
+- [Competitive Research](COMPETITIVE_RESEARCH.md) — comparison vs FreeCAD, OpenSCAD, CadQuery, SolveSpace, and Z3 SMT
+
+---
+
+## 8. Capability Lineage (`PROTO-V49-02`)
+
+| Capability ID | Module | Purpose |
+| :--- | :--- | :--- |
+| `CAP-316` | `src/smt_cad/simplex.py` | Exact rational two-phase Simplex with Bland's rule (`Simplex-Fit`) |
+| `CAP-317` | `src/smt_cad/flexure.py` | Monolithic `N=1` flexure beam synthesis (`Flexure-N1`) |
+| `CAP-318` | `src/smt_cad/gcode_fence.py` | Modal ISO-6983 / Marlin G-code verifier (`GCode-Fence`) |
+| `CAP-319` | `src/smt_cad/kalman_twin.py` | Bayesian/Kalman stiffness & thermal residual calibrator (`Kalman-Twin`) |
+
+## 9. Operational Constraints
+
+- Zero external Python runtime dependencies (`dependencies = []`) and zero external Rust crates.
+- Safe Rust worker uses `#![forbid(unsafe_code)]` over JSON-over-stdio with exact Python fallback.
+- Run `smt-cad --json doctor` and `smt-cad-mcp --self-test` after installation to verify runtime health.
+- Exact `fractions.Fraction` arithmetic avoids IEEE-754 cycling on degenerate linear constraints.

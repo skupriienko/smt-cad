@@ -68,12 +68,14 @@ pip install -e ".[dev]"
 
 ## Competitive Comparison Matrix
 
-| Capability | GUI CAD / Slicers | Heavy FEA Suites | `smt-cad` |
-| :--- | :--- | :--- | :--- |
-| Exact Rational SAT / MUS | No | No | Yes (`Simplex-Fit`) |
-| 1-Based G-Code Safety Diagnostics | Visual only | No | Yes (`GCode-Fence`) |
-| CI/CD & Stdio MCP Native | No | No | Yes (`smt-cad-mcp`) |
-| Runtime Dependencies | Heavy desktop | Heavy desktop | Zero |
+| Capability | `FreeCAD` | `OpenSCAD` | `CadQuery` | `SolveSpace` | `Z3 SMT` | `smt-cad` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Exact Rational SAT / MUS | No (numerical) | No | No | No (numerical) | Yes (heavy C++) | Yes (`Simplex-Fit`) |
+| Monolithic `N=1` Flexure Gate | Manual | No | Manual | No | No | Yes (`Flexure-N1`) |
+| 1-Based G-Code Safety Diagnostics | Visual only | No | No | No | No | Yes (`GCode-Fence`) |
+| Kalman Digital-Twin Calibration | No | No | No | No | No | Yes (`Kalman-Twin`) |
+| CI/CD & Stdio MCP Native | No | CLI render | Python lib | CLI export | Library | Yes (`smt-cad-mcp`) |
+| Runtime Dependencies | Heavy desktop | C++/CGAL | OpenCASCADE | C++ GUI | C++ solver | Zero |
 
 See [docs/COMPETITIVE_RESEARCH.md](docs/COMPETITIVE_RESEARCH.md).
 
