@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from . import BWI_LINEAGE, __version__
+from . import CAPABILITY_LINEAGE, __version__
 from .flexure import analyze_flexure
 from .gcode_fence import EnvelopeConfig, verify_gcode
 from .kalman_twin import calibrate_channel
@@ -35,7 +35,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     sub = parser.add_subparsers(dest="command", required=True)
 
-    sub.add_parser("lineage", help="Show BWI-316..319 -> PROTO-V49-02 lineage mapping.")
+    sub.add_parser("lineage", help="Show CAP-316..319 -> PROTO-V49-02 lineage mapping.")
     sub.add_parser("doctor", help="Check Rust worker and Python runtime readiness.")
 
     p_simplex = sub.add_parser(
@@ -84,7 +84,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     as_json = bool(args.json)
 
     if args.command == "lineage":
-        _emit({"lineage": BWI_LINEAGE}, as_json)
+        _emit({"lineage": CAPABILITY_LINEAGE}, as_json)
         return 0
 
     if args.command == "doctor":

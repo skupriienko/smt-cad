@@ -20,31 +20,31 @@ from .simplex import (
 
 __version__ = "0.1.2"
 
-BWI_LINEAGE: dict[str, dict[str, str]] = {
+CAPABILITY_LINEAGE: dict[str, dict[str, str]] = {
     "prototype": {
         "id": "PROTO-V49-02",
         "name": "smt-cad",
         "version": __version__,
     },
-    "BWI-316": {
+    "CAP-316": {
         "name": "Simplex-Fit",
         "tier": "GREEN Top-5 ROI #2",
         "module": "smt_cad.simplex",
         "prototype": "PROTO-V49-02",
     },
-    "BWI-317": {
+    "CAP-317": {
         "name": "Flexure-N1",
         "tier": "BLUE",
         "module": "smt_cad.flexure",
         "prototype": "PROTO-V49-02",
     },
-    "BWI-318": {
+    "CAP-318": {
         "name": "GCode-Fence",
         "tier": "BLUE",
         "module": "smt_cad.gcode_fence",
         "prototype": "PROTO-V49-02",
     },
-    "BWI-319": {
+    "CAP-319": {
         "name": "Kalman-Twin",
         "tier": "BLUE",
         "module": "smt_cad.kalman_twin",
@@ -53,7 +53,7 @@ BWI_LINEAGE: dict[str, dict[str, str]] = {
 }
 
 __all__ = [
-    "BWI_LINEAGE",
+    "CAPABILITY_LINEAGE",
     "EnvelopeConfig",
     "FlexureReport",
     "GCodeDiagnostic",

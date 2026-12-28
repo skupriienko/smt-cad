@@ -8,7 +8,7 @@ import sys
 from collections.abc import Sequence
 from typing import Any
 
-from . import BWI_LINEAGE, __version__
+from . import CAPABILITY_LINEAGE, __version__
 from .flexure import analyze_flexure
 from .gcode_fence import EnvelopeConfig, verify_gcode
 from .kalman_twin import calibrate_channel
@@ -35,7 +35,7 @@ MCP_TOOLS: tuple[dict[str, Any], ...] = (
     },
     {
         "name": "smt_lineage",
-        "description": "Return BWI-316..319 to PROTO-V49-02 lineage metadata.",
+        "description": "Return CAP-316..319 to PROTO-V49-02 lineage metadata.",
     },
 )
 
@@ -50,7 +50,7 @@ def _bound_output(payload: Any) -> str:
 def call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     """Dispatch one MCP tool call deterministically."""
     if name == "smt_lineage":
-        return {"version": __version__, "lineage": BWI_LINEAGE}
+        return {"version": __version__, "lineage": CAPABILITY_LINEAGE}
 
     if name == "smt_simplex_solve":
         raw_constraints = arguments.get("constraints") or []

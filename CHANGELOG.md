@@ -10,7 +10,7 @@ All notable changes to `smt-cad` are documented in this file.
 ## [0.1.0] - 2026-12-10
 
 ### Added
-- Initial release of `smt-cad` (`PROTO-V49-02`) implementing BWI-316 through BWI-319:
+- Initial release of `smt-cad` (`PROTO-V49-02`) implementing CAP-316 through CAP-319:
   - `simplex`: Exact rational/linear Simplex & DPLL(T)-style inequality solver for parametric CSG clearances.
   - `flexure`: Monolithic N=1 compliant flexure beam synthesizer with bending stiffness, axial stiffness ratio, max stress, and Safety Factor (SF >= 1.5) gate.
   - `gcode_fence`: Modal state-machine verifier for ISO-6983/Marlin G-code checking G90/G91, G0/G1/G2/G3, work-envelope bounds X/Y/Z, feedrate ceilings, and thermal/extrusion monotonicity.

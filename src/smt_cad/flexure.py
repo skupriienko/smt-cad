@@ -1,4 +1,4 @@
-"""BWI-317 (Flexure-N1): Monolithic N=1 compliant flexure beam synthesizer."""
+"""CAP-317 (Flexure-N1): Monolithic N=1 compliant flexure beam synthesizer."""
 
 from __future__ import annotations
 

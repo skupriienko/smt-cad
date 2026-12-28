@@ -8,7 +8,7 @@ from fractions import Fraction
 import pytest
 
 from smt_cad import (
-    BWI_LINEAGE,
+    CAPABILITY_LINEAGE,
     EnvelopeConfig,
     LinearConstraint,
     analyze_flexure,
@@ -22,11 +22,11 @@ from smt_cad import (
 )
 
 
-def test_bwi_lineage_keys() -> None:
-    assert BWI_LINEAGE["prototype"]["id"] == "PROTO-V49-02"
-    for key in ("BWI-316", "BWI-317", "BWI-318", "BWI-319"):
-        assert key in BWI_LINEAGE
-        assert BWI_LINEAGE[key]["prototype"] == "PROTO-V49-02"
+def test_capability_lineage_keys() -> None:
+    assert CAPABILITY_LINEAGE["prototype"]["id"] == "PROTO-V49-02"
+    for key in ("CAP-316", "CAP-317", "CAP-318", "CAP-319"):
+        assert key in CAPABILITY_LINEAGE
+        assert CAPABILITY_LINEAGE[key]["prototype"] == "PROTO-V49-02"
 
 
 def test_simplex_sat_rational_witness() -> None:

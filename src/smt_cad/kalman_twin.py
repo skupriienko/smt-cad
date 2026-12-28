@@ -1,4 +1,4 @@
-"""BWI-319 (Kalman-Twin): Recursive Bayesian/Kalman stiffness & thermal residual calibrator."""
+"""CAP-319 (Kalman-Twin): Recursive Bayesian/Kalman stiffness & thermal residual calibrator."""
 
 from __future__ import annotations
 

@@ -4,12 +4,12 @@
 
 ## Module Map
 
-| BWI ID | Module | Responsibility |
+| Capability ID | Module | Responsibility |
 | :--- | :--- | :--- |
-| **BWI-316** | `smt_cad.simplex` | Exact `Fraction` two-phase Simplex with Bland's rule and deletion-based MUS extraction. |
-| **BWI-317** | `smt_cad.flexure` | Monolithic `N=1` compliant flexure beam evaluator and thickness synthesizer (`SF >= 1.5`). |
-| **BWI-318** | `smt_cad.gcode_fence` | Modal state-machine verifier for ISO-6983/Marlin G-code (`G90/G91`, `M82/M83`, bounds, feedrate, thermal). |
-| **BWI-319** | `smt_cad.kalman_twin` | Recursive Bayesian/Kalman stiffness and thermal residual calibrator with 95% confidence intervals. |
+| **CAP-316** | `smt_cad.simplex` | Exact `Fraction` two-phase Simplex with Bland's rule and deletion-based MUS extraction. |
+| **CAP-317** | `smt_cad.flexure` | Monolithic `N=1` compliant flexure beam evaluator and thickness synthesizer (`SF >= 1.5`). |
+| **CAP-318** | `smt_cad.gcode_fence` | Modal state-machine verifier for ISO-6983/Marlin G-code (`G90/G91`, `M82/M83`, bounds, feedrate, thermal). |
+| **CAP-319** | `smt_cad.kalman_twin` | Recursive Bayesian/Kalman stiffness and thermal residual calibrator with 95% confidence intervals. |
 
 ## Execution Flow
 

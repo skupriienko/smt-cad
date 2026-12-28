@@ -1,4 +1,4 @@
-"""BWI-318 (GCode-Fence): Modal state-machine verifier for ISO-6983 / Marlin G-code."""
+"""CAP-318 (GCode-Fence): Modal state-machine verifier for ISO-6983 / Marlin G-code."""
 
 from __future__ import annotations
 

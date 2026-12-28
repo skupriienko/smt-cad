@@ -12,14 +12,14 @@
 - **Kalman-Twin (`smt_cad.kalman_twin`):** Recursive Bayesian/Kalman stiffness and thermal residual calibrator updating analytical multipliers and 95% confidence intervals from sparse sensor samples.
 - **CLI & MCP Server:** `smt-cad` CLI (`--json`, `lineage`, `doctor`, and 4 subcommands) and `smt-cad-mcp` Stdio JSON-RPC 2.0 server (`--self-test`).
 
-## BWI Lineage
+## Capability Lineage
 
-| BWI ID | Name | Tier | Module | Prototype |
+| Capability ID | Name | Tier | Module | Prototype |
 | :--- | :--- | :--- | :--- | :--- |
-| **BWI-316** | Simplex-Fit | GREEN Top-5 ROI #2 | `smt_cad.simplex` | `PROTO-V49-02` |
-| **BWI-317** | Flexure-N1 | BLUE | `smt_cad.flexure` | `PROTO-V49-02` |
-| **BWI-318** | GCode-Fence | BLUE | `smt_cad.gcode_fence` | `PROTO-V49-02` |
-| **BWI-319** | Kalman-Twin | BLUE | `smt_cad.kalman_twin` | `PROTO-V49-02` |
+| **CAP-316** | Simplex-Fit | GREEN Top-5 ROI #2 | `smt_cad.simplex` | `PROTO-V49-02` |
+| **CAP-317** | Flexure-N1 | BLUE | `smt_cad.flexure` | `PROTO-V49-02` |
+| **CAP-318** | GCode-Fence | BLUE | `smt_cad.gcode_fence` | `PROTO-V49-02` |
+| **CAP-319** | Kalman-Twin | BLUE | `smt_cad.kalman_twin` | `PROTO-V49-02` |
 
 ## Installation
 

@@ -2,7 +2,7 @@
 
 **Version:** 0.1.0  
 **License:** Apache-2.0  
-**Lineage:** BWI-316 (Simplex-Fit), BWI-317 (Flexure-N1), BWI-318 (GCode-Fence), BWI-319 (Kalman-Twin) -> `PROTO-V49-02`
+**Lineage:** CAP-316 (Simplex-Fit), CAP-317 (Flexure-N1), CAP-318 (GCode-Fence), CAP-319 (Kalman-Twin) -> `PROTO-V49-02`
 
 ## 1. Overview
 
@@ -10,7 +10,7 @@
 
 ## 2. Core Modules
 
-### 2.1 `simplex` (BWI-316 — Simplex-Fit)
+### 2.1 `simplex` (CAP-316 — Simplex-Fit)
 - **Purpose:** Exact rational linear inequality solver and DPLL(T)-style feasibility checker for parametric CSG clearances.
 - **Arithmetic:** Exact `fractions.Fraction` (zero floating-point drift).
 - **Outputs:**
@@ -18,7 +18,7 @@
   - `witness`: `dict[str, str]` (exact rational string `"p/q"` or `"n"` for each variable when SAT)
   - `unsat_core`: `list[str]` (minimal conflicting constraint IDs when UNSAT, computed via deterministic deletion-based MUS extraction)
 
-### 2.2 `flexure` (BWI-317 — Flexure-N1)
+### 2.2 `flexure` (CAP-317 — Flexure-N1)
 - **Purpose:** Monolithic `N=1` compliant rectangular/cantilever flexure beam synthesizer.
 - **Inputs:** Young's modulus `E` (MPa), yield strength `sigma_y` (MPa), length `L` (mm), width `b` (mm), thickness `h` (mm), target deflection `delta` (mm), minimum safety factor `min_sf` (default `1.5`).
 - **Outputs:**
@@ -29,7 +29,7 @@
   - `safety_factor`: $\sigma_y / \sigma_{\max}$
   - `passed_sf_gate`: `safety_factor >= min_sf`
 
-### 2.3 `gcode_fence` (BWI-318 — GCode-Fence)
+### 2.3 `gcode_fence` (CAP-318 — GCode-Fence)
 - **Purpose:** Modal state-machine verifier for ISO-6983 / Marlin G-code.
 - **Checks:**
   - Positioning mode `G90` (absolute) / `G91` (incremental)
@@ -38,7 +38,7 @@
   - Feedrate ceiling `F` (mm/min)
   - Thermal (`M104`/`M109`/`M140`/`M190`) and extrusion (`E` monotonicity in `M82`/`M83` or `G90`/`G91`) diagnostics with 1-based line numbers.
 
-### 2.4 `kalman_twin` (BWI-319 — Kalman-Twin)
+### 2.4 `kalman_twin` (CAP-319 — Kalman-Twin)
 - **Purpose:** Recursive 1D/multi-channel Bayesian/Kalman stiffness & thermal residual calibrator updating analytical multipliers and 95% uncertainty intervals from sparse sensor samples.
 - **Outputs:** Posterior multiplier, posterior variance, 95% confidence interval `[low, high]`, and step-by-step innovation residuals.
 

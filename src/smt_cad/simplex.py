@@ -1,4 +1,4 @@
-"""BWI-316 (Simplex-Fit): Exact rational Simplex & DPLL(T)-style inequality solver.
+"""CAP-316 (Simplex-Fit): Exact rational Simplex & DPLL(T)-style inequality solver.
 
 Provides certified SAT witnesses (exact ``fractions.Fraction`` values) or
 minimal conflicting constraint sets (MUS) for parametric CSG clearances.
